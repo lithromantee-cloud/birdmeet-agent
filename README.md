@@ -1,4 +1,4 @@
-<a href="https://bmrecog.top/download"><img src="assets/birdmeet.svg" width="100%" alt="BirdMeet 鸟遇 · 点击下载鸟遇 App"></a>
+<a href="https://bmrecog.top/download"><img src="assets/birdmeet-wordmark.svg" width="100%" alt="BirdMeet 鸟遇 · 点击下载鸟遇 App"></a>
 
 <p align="center"><a href="https://bmrecog.top/download"><strong>鸟遇 App 下载页 ↗</strong></a>　·　Android / iOS</p>
 
