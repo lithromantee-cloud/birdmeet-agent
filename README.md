@@ -1,6 +1,6 @@
 # BirdMeet Agent · 鸟遇个人观鸟助手
 
-**蜂鸟自然** · [CC BY-NC 4.0](LICENSE) · 署名，禁止商业使用
+**© 2026 蜂鸟自然 · 仅限非商业使用** · [CC BY-NC 4.0](LICENSE)
 
 把你熟悉的鸟种和特征整理成一张表，用中文描述刚看到的鸟。助手会从表中列出最多五个候选，标出支持或冲突的观察线索。如果候选之间有可观察的区别，它会追问一个问题。
 
@@ -83,4 +83,4 @@ python3 -m birdmeet --data ~/my-bird-index --province 北京 --month 5 "公园�
 
 署名示例（请按实际情况填写修改说明）
 
-> [BirdMeet Agent](https://github.com/lithromantee-cloud/birdmeet-agent) © 2026 蜂鸟自然，采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。修改说明：未修改。
+> [BirdMeet Agent](https://github.com/lithromantee-cloud/birdmeet-agent) © 2026 蜂鸟自然，采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。未作修改。
