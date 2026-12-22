@@ -1,10 +1,10 @@
 # BirdMeet Agent · 鸟遇个人观鸟助手
 
-**© 2026 蜂鸟自然 · 仅限非商业使用** · [CC BY-NC 4.0](LICENSE)
+**© 2026 蜂鸟自然** · [PolyForm Noncommercial 1.0.0](LICENSE) · [非商业许可与署名](#许可与署名)
 
 打开「偶遇灵感」做一道观察题，或看看下一次出门可以留意什么。遇到鸟时，用中文描述它的样子，助手会从你的名录中筛选最多五个候选，标出支持或冲突的线索，再追问一个能区分候选的问题。最后可以把自己的描述整理成观鸟手记。
 
-**v0.4.0 · Python 3.10+ · 自备名录 · 网页与命令行仅用标准库**
+**v0.4.1 · Python 3.10+ · 自备名录 · 网页与命令行仅用标准库**
 
 保留 BirdMeet 的 R1 召回、R1.5 中文解析与重排、R2/R3 追问控制器。仓库不附带物种数据库、分布记录、照片或模型权重。
 
@@ -125,10 +125,21 @@ python3 -m unittest -v
 
 ## 许可与署名
 
-© 2026 蜂鸟自然。除另有说明外，BirdMeet Agent 的代码、文档及随附特征词表采用 [知识共享署名—非商业性使用 4.0 国际许可协议](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)（[许可全文](LICENSE)）。本许可不涵盖用户自行导入的数据。
+© 2026 蜂鸟自然。自 v0.4.1 起，按以下范围授权。
 
-可为非商业目的复制、分享和修改。分享原版或修改版时，请署名「蜂鸟自然」，保留项目和许可链接，标明所做的修改。未经另行授权，不得用于商业目的。
+| 内容 | 适用许可 |
+| --- | --- |
+| 软件代码、网页、测试、MCP 服务和 Skill 集成 | [PolyForm Noncommercial 1.0.0](LICENSE) |
+| 本 README 和 [中文特征词表](birdmeet/contracts/r15_ontology_v1.json) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) |
 
-署名示例（请按实际情况填写修改说明）
+**软件使用。** 个人非商业观鸟、学习和研究可以使用、修改和分享软件。PolyForm 还明确允许慈善组织、教育机构、公共研究机构、公共安全或卫生组织、环保组织和政府机构使用，不限资金来源或资助所带来的义务。超出许可范围的商业用途须另行取得蜂鸟自然授权。
 
-> [BirdMeet Agent](https://github.com/lithromantee-cloud/birdmeet-agent) © 2026 蜂鸟自然，采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。未作修改。
+**软件分发。** 分发软件的任何部分或修改版时，请同时提供[许可全文](LICENSE)或[官方许可链接](https://polyformproject.org/licenses/noncommercial/1.0.0)，并原样保留 [NOTICE](NOTICE) 中的署名行。
+
+```text
+Required Notice: Copyright © 2026 蜂鸟自然 · BirdMeet Agent (https://github.com/lithromantee-cloud/birdmeet-agent)
+```
+
+**文档与词表。** 仅限非商业使用。分享时请署名「蜂鸟自然」，保留项目链接和 [CC BY-NC 4.0 许可链接](https://creativecommons.org/licenses/by-nc/4.0/)，注明修改情况。
+
+用户导入的数据和第三方依赖不在上述授权范围内。此前已依 CC BY-NC 4.0 授予的权利继续有效，历史版本请查阅对应版本的许可说明。
