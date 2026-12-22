@@ -1,10 +1,21 @@
-# BirdMeet Agent · 鸟遇个人观鸟助手
+<a href="https://bmrecog.top/download"><img src="assets/birdmeet.svg" width="100%" alt="BirdMeet 鸟遇 · 点击下载鸟遇 App"></a>
 
-**© 2026 蜂鸟自然** · [PolyForm Noncommercial 1.0.0](LICENSE) · [非商业许可与署名](#许可与署名)
+<h2 align="center"><a href="https://bmrecog.top/download">下载鸟遇 App ↗</a></h2>
+<p align="center">Android　·　iOS　｜　蜂鸟自然</p>
 
-在电脑上选择一批鸟片，用鸟遇自己的 DINOv2 分类器核对候选。确认鸟名后，按鸟种、日期或地点别名整理原片副本，也可以用自己的标注和拍摄信息出题。
+# BirdMeet Agent · 电脑端个人观鸟助手
 
-**[网页试用](https://lithromantee-cloud.github.io/birdmeet-agent/?v=0.7.0)** · 识鸟部分使用虚构样本。灵感由你填写的内容生成，刷新清空。公开网页不接收照片。需要图片推理、批量整理或个人数据库，请下载本地版。
+在电脑上选中这次观鸟的照片文件夹。先核对鸟名，再按日期、地点或鸟种归档。下一次复习时，灵感会从你亲自拍过、确认过的照片里出题。
+
+**[下载电脑端 v0.7.0 · 含识图模型](https://github.com/lithromantee-cloud/birdmeet-agent/releases/download/v0.7.0/BirdMeet-0.7.0-with-model.zip)**　·　[网页试用](https://lithromantee-cloud.github.io/birdmeet-agent/?v=0.7.0)　·　[更新日志](https://github.com/lithromantee-cloud/birdmeet-agent/releases)　·　[非商业许可](#许可与署名)
+
+| 想做什么 | 电脑端怎么用 |
+| :--- | :--- |
+| **从一批照片中认鸟** | 选择照片或文件夹，本机模型给出最多五个候选。可用自备 YOLO 自动框鸟，用个人区域名录缩小范围。 |
+| **整理原片** | 确认鸟名后，按鸟种、日期或地点新建副本。原图保持不变。 |
+| **用自己的记录练习** | 从已确认的照片、拍摄月份、地点和周边记录出题，答完可查看依据。 |
+
+> **网页试用**使用虚构样本和你当页填写的线索，刷新即清空。照片识别请使用电脑端，需要 Python，下载包约 98 MB，不附带数据库。
 
 ## 安装桌面照片版
 
@@ -18,6 +29,11 @@ python -m birdmeet --web --vision ./birdmeet-dino
 ```
 
 Windows 使用 `py -m venv .venv` 和 `.venv\Scripts\activate.bat` 激活 cmd 环境。打开 [本机网页](http://127.0.0.1:8765)。可附加 `--data ../birds.csv --observations ../observations.sqlite --library ../field-guide`。只安装 Pillow 并省略 --vision 时可手动标注。
+
+## 照片识别与整理
+
+<details>
+<summary><strong>配置 YOLO、接入区域名录、批量处理照片</strong></summary>
 
 ## 自动选框与区域重排
 
@@ -75,6 +91,11 @@ python -m birdmeet.album ../photos ../sorted --review ../birdmeet-review.json --
 
 第一条批量预测，所有未确认照片会复制到待核对文件夹。第二条按已核对的清单整理。也能合用 --vision 和 --review。输出位置须在输入目录外，每次单独生成一个批次和 review.json（含失败项）。请预留原图副本空间。order 可填 species、date、place。仅以清单的 confirmed 字段作为确认依据。
 
+</details>
+
+<details>
+<summary><strong>设置灵感的出题来源与本地反馈</strong></summary>
+
 ## 灵感读什么
 
 出题先勾选数据源。没有固定题库，也不会把模型预测、聊天回答或缺记录当作鸟类事实。
@@ -100,6 +121,13 @@ python -m birdmeet.calibrate ./birdmeet-dino ../public.csv
 ```
 
 按验证集首位命中数选择裁切比例，平局比较前五命中数。在留出组对照默认值，只输出汇总，不改权重。见[模型卡及小样本结果](MODEL.md)。
+
+</details>
+
+## 个人数据与扩展
+
+<details>
+<summary><strong>使用文字线索识鸟，创建 CSV 名录或接入索引</strong></summary>
 
 ## 纯文字模式（Python 3.10+，仅需标准库）
 
@@ -176,6 +204,11 @@ python3 -m birdmeet --data ~/my-bird-index --province 北京 --month 5 "公园�
 
 同一目录可另放匹配版本的 `contrast_index.json`（对比信息）、`spoken_postings.json`（口述特征召回，需匹配索引摘要）、`family_name_map.json` 和 `ecological_group_definitions.json`（类群解析）。缺少这些文件会限制相应能力。省份和月份只适用于带分布信息的目录索引。普通 CSV 请省略这两个参数。
 
+</details>
+
+<details>
+<summary><strong>接入观察数据库、地图、个人资料和大模型</strong></summary>
+
 ## 按地点和月份查看附近鸟种
 
 可在本地网页的「观鸟灵感 → 核对观察地与月份」输入 WGS84 经纬度，选月份和半径（最多 200 公里），点击「查看附近记录」。启动参数示例：
@@ -217,6 +250,11 @@ python3 -m birdmeet --web --library ../field-guide --model your-model --model-ur
 
 仅当有匹配资料且勾选整理选项时，服务端才向界面标明的域名发送本次问题、匹配文件名和摘录。可能产生供应商费用。请只使用可信服务和允许分享的资料。请勿在共享电脑配置付费接口，本地服务没有账号验证。模型不参与候选排名。若 Python 未配置信任证书，可在虚拟环境中安装 `certifi`，程序不会关闭 HTTPS 证书校验。
 
+</details>
+
+<details>
+<summary><strong>配置 MCP、Skill 和静态试用页</strong></summary>
+
 ## 可选的 MCP 与 Skill
 
 在独立虚拟环境中安装 MCP 依赖。网页和命令行无须此步骤。
@@ -247,6 +285,8 @@ python3 -m unittest -v
 ## 更新试用页
 
 在仓库根目录运行 `python3 build_demo.py` 可从虚构示例重新生成 docs。GitHub Pages 发布 main 分支的 docs 目录，请勿把个人文件放入该目录。
+
+</details>
 
 ## 范围
 
