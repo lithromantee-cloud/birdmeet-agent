@@ -1,7 +1,6 @@
 <a href="https://bmrecog.top/download"><img src="assets/birdmeet.svg" width="100%" alt="BirdMeet 鸟遇 · 点击下载鸟遇 App"></a>
 
-<h2 align="center"><a href="https://bmrecog.top/download">下载鸟遇 App ↗</a></h2>
-<p align="center">Android　·　iOS　｜　蜂鸟自然</p>
+<p align="center"><a href="https://bmrecog.top/download"><strong>鸟遇 App 下载页 ↗</strong></a>　·　Android / iOS</p>
 
 # BirdMeet Agent · 电脑端个人观鸟助手
 

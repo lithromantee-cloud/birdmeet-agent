@@ -1,45 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330">
-  <title>BirdMeet 鸟遇 · 蜂鸟自然</title>
-  <defs>
-    <linearGradient id="sky" x2="95%" y2="30%">
-      <stop stop-color="#113c39"/><stop offset="1" stop-color="#286159"/>
-    </linearGradient>
-    <clipPath id="frame"><rect width="1200" height="330" rx="24"/></clipPath>
-    <path id="reed" d="M0 0Q-10-88-51-154Q-18-124 0-28Q-4-103 10-185Q5-108 4-55Q12-102 44-123Q12-74 6 0Z"/>
-  </defs>
-  <g clip-path="url(#frame)">
-    <path fill="url(#sky)" d="M0 0h1200v330H0z"/>
-    <circle cx="900" cy="158" r="127" fill="#ffda91"/>
-    <path fill="#44766a" d="M436 310Q588 259 674 244T867 230Q942 196 982 202T1200 148V330H436Z"/>
-    <path fill="#376862" d="M390 330Q543 272 723 267T952 240Q1065 249 1200 199V330Z"/>
-    <path fill="#174941" d="M0 296Q212 265 441 307T835 284T1200 239V330H0Z"/>
-    <g fill="#103934">
-      <use href="#reed" transform="translate(1165 365) scale(1.45)"/>
-      <use href="#reed" transform="translate(1108 354) rotate(-13) scale(.86)"/>
-      <use href="#reed" transform="translate(621 383) rotate(-18) scale(.81)"/>
-      <path d="M647 330Q757 282 906 252L1072 233L1200 192V218L1064 247Q830 284 724 330Z"/>
-      <path d="M1040 244Q1120 191 1146 103Q1147 169 1070 240Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="244" viewBox="0 0 1200 244">
+  <title>鸟遇 BirdMeet · 蜂鸟自然 · 下载 App</title>
+  <rect width="1200" height="244" rx="18" fill="#102f2c"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="60" y="70" font-size="24" letter-spacing="5" fill="#bad5c7">蜂鸟自然</text>
+    <g fill="#f7f6ec">
+      <text x="54" y="178" font-size="100" font-weight="600">鸟遇</text>
+      <text x="290" y="175" font-family="Georgia, Times New Roman, serif" font-size="105" letter-spacing="-4">BirdMeet</text>
     </g>
-    <!-- Common kingfisher, left profile -->
-    <path d="M891 221l-13 39m33-34-11 30m-34 7 19-4m3 0 20-5" fill="none" stroke="#dc692f" stroke-width="7" stroke-linecap="round"/>
-    <path fill="#0c4053" d="M951 165l74 87-54-16-47-57Z"/>
-    <path fill="#ee883c" d="M850 106Q809 175 861 225Q902 259 970 211L923 98Z"/>
-    <path fill="#fff5d5" d="M838 118Q821 149 831 174Q863 165 877 128Z"/>
-    <path fill="#116775" d="M826 103Q826 63 871 57Q910 50 943 82L928 80L950 96L934 93Q989 156 995 226L956 209L886 128Z"/>
-    <path fill="#20a9ac" d="M884 63Q927 74 952 130L943 126Q925 87 884 63Z"/>
-    <path fill="#082f3d" d="M733 113L827 95L879 100L902 113L843 116Z"/>
-    <path fill="#de6726" d="M744 113L846 110L837 117Z"/>
-    <path fill="#f3a342" d="M849 112L905 109L879 133Q857 129 849 112Z"/>
-    <path fill="#fff6dc" d="M883 134L909 108L922 117L904 143Z"/>
-    <path fill="#0a485c" d="M896 143Q927 107 955 156L986 225Q919 211 896 175Q889 160 896 143Z"/>
-    <path fill="#118999" d="M891 155Q905 111 942 145L963 183Q916 183 891 155Z"/>
-    <path fill="#172f2e" stroke="#fff4cc" stroke-width="3" d="M866 96a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/>
-    <circle cx="853" cy="93" r="2.6" fill="white"/>
-    <path d="M840 85l6-3m6-6 7-2m6-6 8-1m-2 12 7-1m7 6 6 1m10 4 5 2m4 53 4 1m9 2 4 1m-21 6 4 1m11 2 4 1m11 2 4 1m-25 7 4 1m10 2 4 1" stroke="#78e4d4" stroke-width="4" stroke-linecap="round"/>
-    <g font-family="Arial, Helvetica, sans-serif">
-      <text x="74" y="78" fill="#f6d395" font-size="21" letter-spacing="5">蜂鸟自然  /  BIRDMEET</text>
-      <text x="68" y="179" fill="#fff9e9" font-size="89" font-weight="700" letter-spacing="-3">BirdMeet <tspan font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="78">鸟遇</tspan></text>
-      <text x="76" y="242" fill="#daece2" font-size="28" letter-spacing="4">识别鸟片 · 整理相册 · 复盘观察</text>
-    </g>
+    <rect x="860" y="83" width="280" height="80" rx="40" fill="#d7ecbc"/>
+    <text x="897" y="134" font-size="32" font-weight="600" fill="#102f2c">下载 App</text>
+    <path d="M1072 136l26-26m-25 0h25v25" fill="none" stroke="#102f2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
