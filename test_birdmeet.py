@@ -41,3 +41,42 @@ class FieldAssistant(unittest.TestCase):
         (self.path / "bird_index.json").write_text(
             '{"birds":{"x":{"nameZh":"示例"}},"size":{"2":["x"]}}', encoding="utf-8")
         self.assertIn("1. 示例", self.cli("麻雀大小"))
+
+    def test_inspiration(self):
+        from birdmeet import catalog
+        from birdmeet.assistant import inspiration
+        data = catalog.load(self.path)
+        self.assertTrue(inspiration(None)["tip"])
+        card = inspiration(data, 1)
+        self.assertIn("示例", card["question"])
+        expected = "红嘴" if "示例乙" in card["question"] else "黄嘴"
+        self.assertEqual(expected, card["choices"][card["answer"]])
+
+    def test_reference_boundary(self):
+        from birdmeet.assistant import references
+        root = self.path.parent
+        (root / "湿地.md").write_text("浅水", encoding="utf-8")
+        (root / "隐私.md").symlink_to(self.path)
+        self.assertEqual(references("湿地和隐私", root), [{"source": "湿地.md", "excerpt": "浅水"}])
+        self.assertEqual(references("湿地", None), [])
+
+    def test_mcp(self):
+        import asyncio
+        try:
+            from mcp import ClientSession, StdioServerParameters
+            from mcp.client.stdio import stdio_client
+        except ImportError:
+            self.skipTest("optional MCP SDK missing")
+
+        async def check():
+            params = StdioServerParameters(command=sys.executable,
+                args=["-m", "birdmeet", "--mcp", "--data", str(self.path), "--library", str(self.path.parent)])
+            async with stdio_client(params) as streams, ClientSession(*streams) as client:
+                await client.initialize()
+                self.assertEqual({t.name for t in (await client.list_tools()).tools},
+                                 {"identify_bird", "bird_reference", "bird_inspiration"})
+                response = await client.call_tool("identify_bird", {"observation": "黄嘴"})
+                self.assertIn("示例甲", response.content[0].text)
+                for name, args in [("bird_inspiration", {"number": 1}), ("bird_reference", {"topic": "湿地"})]:
+                    self.assertFalse((await client.call_tool(name, args)).isError)
+        asyncio.run(asyncio.wait_for(check(), 20))

@@ -1,0 +1,48 @@
+:root{color:#203e34;background:#f8f7ef;font:16px/1.65 system-ui,"PingFang SC",sans-serif;--line:#d5d9c9;--green:#214d3d}
+*{box-sizing:border-box}
+body,h1,h2{margin:0}
+header,nav,.line,footer,.entry{display:flex;align-items:center;justify-content:space-between}
+header{height:84px;border-bottom:1px solid var(--line);padding:0 6vw}
+strong{font:700 23px Georgia,serif}
+i{font-weight:400}
+nav{gap:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;border-radius:22px;padding:8px 14px}
+button:hover:not(:disabled),button.active{background:#e2e9db}
+button:disabled{cursor:default}
+.primary,.primary:hover:not(:disabled){background:var(--green);color:white;padding:11px 22px}
+.primary:hover:not(:disabled){background:#35644f}
+main{width:min(920px,90%);margin:6vh auto}
+h1,h2{font-family:"Songti SC","STSong",serif}
+h1{font-size:clamp(28px,4vw,40px);margin-bottom:20px;letter-spacing:.04em}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.45;margin:12px 0 24px}
+article{display:grid;grid-template-columns:37% 1fr;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:#fffef9}
+aside{background:#e0e9d8;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 0}
+svg{width:100%;max-height:300px}
+small,p,footer{color:#5d7061}
+small{font-size:13px;letter-spacing:.05em}
+.card{padding:clamp(22px,4vw,48px);min-height:404px;display:flex;flex-direction:column}
+.card .line{margin-top:auto}
+#choices button,.entry,form,.record{border:1px solid var(--line);padding:16px 20px;width:100%;text-align:left;border-radius:14px;background:#fffef9;margin-top:10px}
+#choices .right{background:#dcecd8}
+#choices .wrong{background:#fae3d3}
+.entry{margin:22px 0;gap:12px}
+b{white-space:nowrap}
+footer{margin-top:42px;padding:18px 0;border-top:1px solid var(--line);font-size:13px}
+textarea,input:not([type=checkbox]){background:transparent;border:none;width:100%;padding:12px;margin-bottom:12px}
+textarea{min-height:128px;resize:vertical}
+label{display:block;margin:10px}
+.record{white-space:pre-wrap;overflow-wrap:anywhere}
+#error{color:#963d19}
+[hidden]{display:none!important}
+@media(max-width:680px){
+header{flex-wrap:wrap;height:auto;padding:16px 5% 10px}
+nav{order:3;width:100%;margin-top:10px;gap:0}
+main{margin:26px auto}
+article{grid-template-columns:1fr}
+aside{padding:6px;flex-direction:row;align-items:center;gap:15px}
+svg{width:112px}
+.card{min-height:310px}
+.entry,footer{font-size:13px}
+button{padding:8px 10px}
+}

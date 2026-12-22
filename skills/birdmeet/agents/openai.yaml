@@ -1,0 +1,4 @@
+interface:
+  display_name: "BirdMeet 鸟遇"
+  short_description: "从个人名录筛选候选鸟种，用中文线索追问并提供观鸟灵感"
+  default_prompt: "用 $birdmeet 帮我根据这次观察筛选候选鸟种。"
