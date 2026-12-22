@@ -36,18 +36,35 @@
 </section>
 <section id="observe" hidden>
 <div class="line"><h1>描述观察</h1><button id="reset">换一只 ↻</button></div>
+<details id="place">
+<summary>地点与附近鸟种</summary>
+<p id="locationHelp"></p>
+<form id="findCity"><small>点击查询会将地名发送给 Open-Meteo（地名数据来自 GeoNames）。</small>
+<input id="city" aria-label="城市名" maxlength="100" placeholder="输入城市名，不要输入精确巢址" required>
+<button class="primary">查询地名</button><div id="cities"></div></form>
+<form id="areaForm">
+<div class="grid">
+<label>纬度<input id="lat" type="number" step="any" min="-90" max="90" required></label>
+<label>经度<input id="lon" type="number" step="any" min="-180" max="180" required></label>
+<label>月份<input id="month" type="number" min="1" max="12" required></label>
+<label>半径（公里）<input id="radius" type="number" min="0.1" max="200" value="10" step="any" required></label>
+</div>
+<button class="primary">查看附近记录</button><button type="button" id="clearArea">清除地点</button>
+</form>
+<div id="near" aria-live="polite"></div></details>
+<small id="activeArea"></small>
 <p id="guide"></p><div id="thread" aria-live="polite"></div>
 <form id="search"><textarea id="clue" aria-label="观察线索" placeholder="例如，麻雀大小，翅膀有白斑……" maxlength="2000" required></textarea>
 <div class="line"><button type="button" id="draft">整理成手记</button><button class="primary">筛选候选 →</button></div></form>
 </section>
 <section id="library" hidden><h1>我的资料</h1><p id="libHelp"></p>
 <form id="lookup"><input id="topic" aria-label="资料主题" placeholder="输入资料文件名中的主题，例如「湿地」" required>
-<label id="modelOption" hidden><input type="checkbox" id="summarize"> 用本机 Ollama 整理匹配到的原文</label>
+<label id="modelOption" hidden><input type="checkbox" id="summarize"> <span id="provider">用本机 Ollama 整理匹配到的原文</span></label>
 <button class="primary">查找资料</button></form><div id="results" aria-live="polite"></div></section>
 <section id="notes" hidden><div class="line"><h1>观鸟手记</h1><button id="download">导出 Markdown ↓</button></div>
 <p>仅保存在当前浏览器和端口下。清除网站数据前，请先导出手记。</p>
 <form id="save"><textarea id="note" aria-label="手记内容" placeholder="写下时间、环境、行为和仍想确认的细节……" required maxlength="8000"></textarea>
 <button class="primary">保存到本机</button></form><div id="records" aria-live="polite"></div></section>
 <p id="error" role="alert"></p>
-<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.4.1</small></footer>
+<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.5.0</small></footer>
 </main></html>

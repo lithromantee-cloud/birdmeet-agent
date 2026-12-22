@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸟遇 · BirdMeet</title>
+<link rel="stylesheet" href="style.css">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<script defer src="demo.js"></script>
+<header><strong>鸟遇 <i>BirdMeet</i></strong><nav>
+<button data-page="inspire">灵感</button><button data-page="observe">识鸟</button>
+<button data-page="notes">手记</button>
+</nav><small id="status">正在连接</small></header>
+<main>
+<div class="line"><small>静态体验 · 全部鸟种与地点均为虚构示例</small>
+<a href="https://github.com/lithromantee-cloud/birdmeet-agent">获取完整版 ↗</a></div>
+<section id="inspire">
+<div class="line"><h1>偶遇灵感</h1><button id="switch">观鸟提示 ↗</button></div>
+<article>
+<aside>
+<svg viewBox="0 0 310 300" role="img" aria-label="枝头的小鸟">
+<circle cx="173" cy="114" r="92" fill="#efb15b"/>
+<path d="M0 279Q130 211 310 247M85 248Q55 225 35 189M239 238L289 202" fill="none" stroke="#394a37" stroke-width="6"/>
+<path d="M64 231Q20 232 17 194Q60 192 64 231M52 214Q39 183 74 164Q91 193 52 214M250 232Q243 188 284 179Q286 210 250 232M264 220Q282 192 310 205Q300 232 264 220" fill="#8a9865"/>
+<path d="M161 197l-14 40m44-42-9 40" stroke="#403833" stroke-width="4"/>
+<path fill="#243f3b" d="M146 153L25 224l101-21 50-37M218 98l48 7-43 14"/>
+<path fill="#fff5da" d="M78 193Q117 157 139 106C156 57 225 60 230 111Q234 235 123 210Z"/>
+<path fill="#24443e" d="M116 149Q139 52 202 75Q222 79 230 109L196 103Q170 97 164 129Q183 153 228 115Q224 147 207 156Q173 175 116 149"/>
+<path fill="#678478" d="M183 143Q142 123 112 153L61 208Q179 212 183 143"/>
+<path d="M87 194Q150 185 168 153M122 156l34 23" stroke="#ede6cd" stroke-width="5" fill="none"/>
+<circle cx="204" cy="94" r="6" fill="#fff5da"/><circle cx="205" cy="94" r="4"/>
+</svg>
+<small id="source"></small>
+</aside>
+<div class="card"><small id="number"></small><h2 id="question"></h2>
+<div id="choices"></div><p id="feedback" aria-live="polite"></p>
+<div class="line"><button id="later">稍后再答</button><button class="primary" id="next">换一题 →</button></div></div>
+</article>
+<button class="entry" id="start">试试用地点和嘴色区分两只鸟 <b>开始识鸟 ↗</b></button>
+</section>
+<section id="observe" hidden>
+<h1>试一试识鸟</h1>
+<p>你看到一只麻雀大小、全身白色的鸟。选择地点、月份和嘴色，看看候选如何变化。</p>
+<div class="record grid">
+<label>虚构地点<select id="spot"><option>芦苇湾</option><option>杉木坡</option></select></label>
+<label>月份<select id="season"><option>5 月</option><option>12 月</option></select></label>
+<label>嘴色<select id="mark"><option>没看清</option><option>黄嘴</option><option>红嘴</option></select></label>
+</div>
+<div id="trialResult" aria-live="polite"></div>
+<p>以上排序由 BirdMeet 引擎预先计算。地点和月份只改变模拟记录数，没有记录也可能遇到。完整版可使用自己的名录与观察库。</p>
+<button class="primary" id="draft">整理成手记 →</button>
+</section>
+<section id="notes" hidden><div class="line"><h1>观鸟手记</h1><button id="download">导出 Markdown ↓</button></div>
+<p>试用手记只存在当前页面，刷新即清空。请勿填写真实敏感信息。</p>
+<form id="save"><textarea id="note" aria-label="手记内容" placeholder="写下时间、环境、行为和仍想确认的细节……" required maxlength="8000"></textarea>
+<button class="primary">暂存到本页</button></form><div id="records" aria-live="polite"></div></section>
+<p id="error" role="alert"></p>
+<footer>© 2026 蜂鸟自然 · <a href="NOTICE.txt">非商业许可</a> <small>BirdMeet 0.5.0</small></footer>
+</main></html>

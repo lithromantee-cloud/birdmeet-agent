@@ -80,3 +80,49 @@ class FieldAssistant(unittest.TestCase):
                 for name, args in [("bird_inspiration", {"number": 1}), ("bird_reference", {"topic": "湿地"})]:
                     self.assertFalse((await client.call_tool(name, args)).isError)
         asyncio.run(asyncio.wait_for(check(), 20))
+
+    def test_radius_month_and_candidates(self):
+        import sqlite3
+        from contextlib import closing
+        from birdmeet import catalog
+        from birdmeet.assistant import identify
+        from birdmeet.location import nearby
+        path = self.path.with_suffix(".sqlite")
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE observations(bird_id TEXT,latitude REAL,longitude REAL,month INTEGER)")
+            db.executemany("INSERT INTO observations VALUES(?,?,?,?)", [
+                ("a", 0, -179.99, 5), ("a", 0, 179.99, 5),
+                ("b", 0, 179.99, 4), ("b", 0, 178, 5)])
+            db.commit()
+        original = path.read_bytes()
+        area = dict(lat=0, lon=179.99, month=5, radius=5)
+        counts = nearby(path, area)
+        self.assertEqual(counts, {"a": 2})
+        self.assertEqual(original, path.read_bytes())
+        with self.assertRaises(ValueError):
+            nearby(path, dict(area, month=13))
+        data = catalog.load(self.path)
+        before, _ = identify("白色，麻雀大小", *data, {})
+        after, _ = identify("白色，麻雀大小", *data, {}, counts=counts)
+        self.assertEqual(before, [s.split("  · 附近")[0] for s in after])
+        self.assertIn("附近同月 2 条", "".join(after))
+
+    def test_model_request_scope(self):
+        import json
+        from unittest.mock import patch
+        from birdmeet.web import remote_summary
+        with patch("birdmeet.web.http.client.HTTPSConnection") as factory, \
+                patch.dict("os.environ", {"BIRDMEET_MODEL_KEY": ""}):
+            client = factory.return_value
+            response = client.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"choices":[{"message":{"content":"ok"}}]}'
+            docs = [{"source": "示例.md", "excerpt": "演示片段"}]
+            answer = remote_summary("https://example.org/v1/chat/completions", "demo", "示例", docs)
+            self.assertEqual(answer, "ok")
+            sent = json.loads(client.request.call_args.args[2])
+            self.assertEqual(json.loads(sent["messages"][1]["content"]),
+                             {"question": "示例", "sources": docs})
+            response.status = 302
+            with self.assertRaises(ValueError):
+                remote_summary("https://example.org/v1/chat/completions", "demo", "示例", docs)

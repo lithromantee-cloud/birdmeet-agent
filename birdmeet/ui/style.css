@@ -46,3 +46,9 @@ svg{width:112px}
 .entry,footer{font-size:13px}
 button{padding:8px 10px}
 }
+details{padding:14px 0;border-block:1px solid var(--line);margin-bottom:14px}
+summary{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.grid label{margin:0}
+.grid input[type=number]{background:#f4f4eb;border-radius:8px;margin-top:5px}
+#cities button{display:block;text-align:left}

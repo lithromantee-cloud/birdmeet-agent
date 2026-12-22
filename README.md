@@ -4,7 +4,9 @@
 
 打开「偶遇灵感」做一道观察题，或看看下一次出门可以留意什么。遇到鸟时，用中文描述它的样子，助手会从你的名录中筛选最多五个候选，标出支持或冲突的线索，再追问一个能区分候选的问题。最后可以把自己的描述整理成观鸟手记。
 
-**v0.4.1 · Python 3.10+ · 自备名录 · 网页与命令行仅用标准库**
+**[免安装网页试用](https://lithromantee-cloud.github.io/birdmeet-agent/)** · 虚构名录与地点，候选由引擎预先生成。页面不请求定位、不连接模型或个人数据库，手记仅在当前页面暂存。GitHub Pages 会记录访客 IP。要使用真实资料，请运行下面的本地版。
+
+**v0.5.0 · Python 3.10+ · 自备名录 · 网页与命令行仅用标准库**
 
 保留 BirdMeet 的 R1 召回、R1.5 中文解析与重排、R2/R3 追问控制器。仓库不附带物种数据库、分布记录、照片或模型权重。
 
@@ -84,6 +86,29 @@ python3 -m birdmeet --data ~/my-bird-index --province 北京 --month 5 "公园�
 
 同一目录可另放匹配版本的 `contrast_index.json`（对比信息）、`spoken_postings.json`（口述特征召回，需匹配索引摘要）、`family_name_map.json` 和 `ecological_group_definitions.json`（类群解析）。缺少这些文件会限制相应能力。省份和月份只适用于带分布信息的目录索引。普通 CSV 请省略这两个参数。
 
+## 按地点和月份查看附近鸟种
+
+可在本地网页的「识鸟 → 地点与附近鸟种」输入 WGS84 经纬度，选月份和半径（最多 200 公里），点击「查看附近记录」。启动参数示例：
+
+```sh
+python3 -m birdmeet --web --data ../birds.csv --observations ../observations.sqlite --geocode
+```
+
+- 可选的 `--geocode` 启用 [Open-Meteo 地名查询](https://open-meteo.com/en/docs/geocoding-api)（GeoNames 数据）。只有点击查询时才将输入的地名发给该服务。选择同名地点时请检查省市和坐标。城市中心无法代表具体观鸟点。省略该参数即可手填坐标，不需要联网。
+- `--observations` 指向自备的 SQLite 文件，程序只读。每行代表一次观察，bird_id 对应名录 id，月份取观察当地月份。请预先去重，并将坐标统一为十进制度。参考表结构如下。
+
+```sql
+CREATE TABLE observations (
+    bird_id TEXT NOT NULL,
+    latitude REAL NOT NULL CHECK(latitude BETWEEN -90 AND 90),
+    longitude REAL NOT NULL CHECK(longitude BETWEEN -180 AND 180),
+    month INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12)
+);
+CREATE INDEX observations_by_month ON observations(month, latitude);
+```
+
+查询按球面距离汇总历年同月记录，仅列出名录内鸟种，按记录条数展示前 30 种。随后筛选候选时，匹配的鸟种会附加附近记录数。这里保留原引擎排序，观测频次受采样影响，不能当作出现概率或排除证据。只有地图接口时只提供坐标，无法推断鸟种。仓库不包含真实观察库。
+
 ## 可选的个人资料与模型
 
 ```sh
@@ -91,6 +116,16 @@ python3 -m birdmeet --web --data ../birds.csv --library ../field-guide
 ```
 
 请只指定愿意在本机展示的资料目录。网页只监听 127.0.0.1，无账号验证，同机其他进程也可能访问。默认仅展示原文。需要模型整理时，先启动本机 Ollama，在上述命令后加 `--model 本机模型名`，在资料页勾选整理选项。只有命中资料时才会将问题与匹配摘录交给本机 11434 端口，请使用本地模型。模型回答须对照原文核实。
+
+### 远程模型
+
+本地网页也可连接兼容 Chat Completions 的 HTTPS 服务。在启动环境中用密钥管理工具设置 `BIRDMEET_MODEL_KEY`，不要写入代码、网址或命令行参数。下方域名和模型名请替换为供应商提供的实际值。
+
+```sh
+python3 -m birdmeet --web --library ../field-guide --model your-model --model-url https://example.org/v1/chat/completions
+```
+
+仅当有匹配资料且勾选整理选项时，服务端才向界面标明的域名发送本次问题、匹配文件名和摘录。可能产生供应商费用。请只使用可信服务和允许分享的资料。请勿在共享电脑配置付费接口，本地服务没有账号验证。模型不参与候选排名。若 Python 未配置信任证书，可在虚拟环境中安装 `certifi`，程序不会关闭 HTTPS 证书校验。
 
 ## 可选的 MCP 与 Skill
 
@@ -118,6 +153,10 @@ python3 -m unittest -v
 工具均为只读。identify_bird 返回候选与追问，bird_inspiration 返回练习和提示，配置资料目录后还提供 bird_reference。工具输出会交给调用方，使用云端客户端前请确认愿意分享相关资料，避免输入敏感地点。
 
 将 [skills/birdmeet](skills/birdmeet/SKILL.md) 整个目录复制到支持 Agent Skills 的客户端技能目录（例如 Codex 的 `~/.codex/skills/birdmeet`），保留已有同名配置。启用后可以说“用 $birdmeet 给我一道观察题”。没有 MCP 时，Skill 也可根据已知的仓库和名录路径调用命令行。
+
+## 更新试用页
+
+在仓库根目录运行 `python3 build_demo.py` 可从虚构示例重新生成 docs。GitHub Pages 发布 main 分支的 docs 目录，请勿把个人文件放入该目录。
 
 ## 范围
 

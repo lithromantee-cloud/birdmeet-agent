@@ -20,14 +20,28 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--library", type=Path, help="个人 Markdown 资料目录")
     parser.add_argument("--model", help="本地 Ollama 模型名称，仅网页使用")
+    parser.add_argument("--observations", type=Path, help="只读 SQLite 观察数据库")
+    parser.add_argument("--geocode", action="store_true", help="允许手动查询 Open-Meteo 地名")
+    parser.add_argument("--model-url", help="可选 HTTPS 聊天补全接口完整地址")
     args = parser.parse_args()
+    if args.observations and (not args.data or not args.observations.is_file()):
+        parser.error("--observations 需要有效的数据库文件及 --data 名录")
+    if (args.geocode or args.observations or args.model_url) and not args.web:
+        parser.error("地图、观察数据库和模型接口仅用于 --web")
+    if args.model_url:
+        from urllib.parse import urlsplit
+        endpoint = urlsplit(args.model_url)
+        if not (args.model and endpoint.scheme == "https" and endpoint.hostname
+                and not (endpoint.username or endpoint.password or endpoint.query or endpoint.fragment)):
+            parser.error("请提供 --model 及不含凭据或查询参数的 HTTPS 模型接口")
+
     if args.fields:
         for name, vocab in catalog.FIELDS.items():
             print(name, " | ".join(load_ontology()[vocab]))
         return
     if args.web and not 0 <= args.port <= 65535:
         parser.error("端口超出范围")
-    if args.model and (not args.web or "cloud" in args.model.lower()):
+    if args.model and (not args.web or (not args.model_url and "cloud" in args.model.lower())):
         parser.error("请在网页模式选择本机模型")
     if args.library and not args.library.is_dir():
         parser.error("资料目录不存在")

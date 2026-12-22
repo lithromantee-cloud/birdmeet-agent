@@ -77,6 +77,58 @@ $("later").onclick = () => {
   } catch(e) { report(e); }
 };
 $("start").onclick = () => { show("observe"); $("clue").focus(); };
+let area = null;
+let revision = 0;
+function clearArea() {
+  revision++;
+  area = null;
+  $("activeArea").textContent = "";
+  $("near").replaceChildren();
+}
+$("areaForm").oninput = clearArea;
+$("month").value = new Date().getMonth() + 1;
+$("clearArea").onclick = () => {
+  clearArea();
+  for (const id of ["lat","lon","city"]) $(id).value = "";
+  $("cities").replaceChildren();
+};
+$("findCity").onsubmit = async e => {
+  e.preventDefault();
+  clearArea();
+  $("cities").textContent = "正在查询…";
+  const request = revision;
+  try {
+    const places = await api("geocode", {text:$("city").value});
+    if (revision !== request) return;
+    $("cities").textContent = places.length ? "" : "没有结果，请换个地名。";
+    for (const p of places) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = p.label + " (" + p.lat + ", " + p.lon + ")";
+      button.onclick = () => {
+        clearArea();
+        $("lat").value = p.lat;
+        $("lon").value = p.lon;
+        $("cities").textContent = "已选 " + p.label;
+      };
+      $("cities").append(button);
+    }
+  } catch(err) { $("cities").textContent = err.message; }
+};
+$("areaForm").onsubmit = async e => {
+  e.preventDefault();
+  clearArea();
+  const request = revision;
+  const query = Object.fromEntries(["lat","lon","radius","month"].map(k => [k, Number($(k).value)]));
+  try {
+    const result = await api("nearby", {area:query});
+    if (revision !== request) return;
+    area = query;
+    $("activeArea").textContent = query.month + " 月 · " + query.radius + " 公里内 · 名录中有记录的鸟种 " + result.total + " 种";
+    record("near", result.total ? result.hits.map(([name,n]) => name + " · " + n + " 条").join("\n") :
+      "未匹配到观察记录。可扩大半径或更换月份，仍可继续识鸟。");
+  } catch(err) { report(err); }
+};
 let historyLines = [];
 $("reset").onclick = () => {
   historyLines = [];
@@ -91,7 +143,7 @@ $("search").onsubmit = async e => {
   const button = $("search").querySelector(".primary");
   button.disabled = true;
   try {
-    const result = await api("identify", {text:[...previous, text].join("，")});
+    const result = await api("identify", {area, text:[...previous, text].join("，")});
     if (previous !== historyLines) return;
     historyLines.push(text);
     record("thread", ["观察 · " + text, ...result.lines, result.question].filter(Boolean).join("\n"));
@@ -151,7 +203,14 @@ async function init() {
   $("libHelp").textContent = state.library ? "输入完整主题，例如「湿地」可匹配「湿地.md」。" :
     "把个人资料存为主题名.md，启动时用 --library 指定文件夹。";
   $("lookup").hidden = !state.library;
+
+  $("findCity").hidden = !state.geocode;
+  $("areaForm").hidden = !state.locations;
+  $("locationHelp").textContent = state.locations ?
+    "按 WGS84 坐标汇总历年同月记录，最多展示 30 种。记录数不代表出现概率。" :
+    "启动时用 --observations 指定 SQLite 观察库，配合 --data 名录可查看附近鸟种。加 --geocode 可查询城市坐标。";
   $("modelOption").hidden = !state.model;
+  if (state.provider) $("provider").textContent = "将本次问题和命中资料的文件名与摘录发送至 " + state.provider + " 整理";
   let number = 0;
   try { list(); number = Number(localStorage.getItem("bm.later")) || 0; } catch(e) { report(e); }
   await load(number);

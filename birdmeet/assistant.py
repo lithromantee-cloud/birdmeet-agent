@@ -16,7 +16,7 @@ QUESTIONS = {
 }
 
 
-def identify(text, index, contrast, snapshot, context):
+def identify(text, index, contrast, snapshot, context, *, counts=None):
     versions = dict(data_snapshot_version=snapshot, occurrence_snapshot_version=snapshot)
     result = run_r1_r15_pipeline(text, index=index, contrast=contrast, context=context, **versions)
     observation = result["observation"]
@@ -44,6 +44,8 @@ def identify(text, index, contrast, snapshot, context):
             words = "、".join(filter(None, clues))
             if words:
                 line += f"  {label}「{words}」"
+        if counts is not None and counts.get(key):
+            line += f"  · 附近同月 {counts[key]} 条记录"
         lines.append(line)
     seen = {f["field"] for f in facts if f["observation_status"] in ("present", "absent", "not_observed")}
     unresolved = [k for k in QUESTIONS if k not in seen]
