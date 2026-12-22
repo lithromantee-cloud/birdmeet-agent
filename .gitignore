@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+.venv/
+.env*
+*.db*
+*.sqlite*
+*.jsonl
+notes/
+observations/
+*.csv
+*.log
+*.pem
+data/
+index_data/
+*.json
+!birdmeet/contracts/r15_ontology_v1.json

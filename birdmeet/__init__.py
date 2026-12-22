@@ -1,0 +1,1 @@
+"""BirdMeet personal field assistant."""
