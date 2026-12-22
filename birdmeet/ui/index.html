@@ -5,12 +5,35 @@
 <title>鸟遇 · BirdMeet</title>
 <link rel="stylesheet" href="/style.css">
 <script defer src="/ui.js"></script>
+<script defer src="/practice.js"></script>
+<script defer src="/photos.js"></script>
 <header><strong>鸟遇 <i>BirdMeet</i></strong><small id="status">正在连接</small></header>
 <main>
 <section id="inspire">
 <h1>观鸟灵感</h1>
 <div class="desk">
 <div class="work">
+<section id="photos">
+<div class="line"><h2>整理我的鸟片</h2><small id="visionStatus"></small></div>
+<p id="visionHelp"></p>
+<div class="actions">
+<label class="primary pick">选择照片<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label class="pick">选择文件夹<input id="folder" type="file" webkitdirectory multiple></label>
+<button id="stop" hidden>暂停</button></div>
+<details><summary>照片设置与数据接入</summary>
+<p>仅把选中的 JPEG、PNG、WebP 交给本机服务。识别结果是候选，确认后才按鸟种归档。缩略图与结果在当前页面，关闭前请导出清单。</p>
+<label id="gpsSetting" hidden><input type="checkbox" id="gps"> 读取照片 GPS，按原拍摄月份查本机观察库，半径（公里）<input id="distance" type="number" min="0.1" max="200" value="10" step="any"></label>
+<label><input type="checkbox" id="metrics"> 在本页记录纠错统计（默认关闭，仅本地汇总，取消勾选即清空）</label><button id="metricsExport">导出汇总</button>
+<label class="pick">导入确认清单 JSON<input type="file" id="restore" accept=".json"></label>
+<p>可以先导入上次的清单再选择原图，按内容匹配。仅恢复人工标签、日期及地点别名。可用自备名录中的 sciName 和 nameZh 显示中文名。</p>
+</details>
+<div id="progress" role="status"></div><div id="batch" hidden>
+<div class="line"><select id="filter" aria-label="筛选照片"><option value="all">全部照片</option><option value="pending">待核对</option><option value="done">已确认</option><option value="error">处理失败</option></select>
+<button id="retry">重试失败项</button><button id="clearPhotos">清空本页</button></div>
+<div id="rows"></div><div class="line"><button id="prev">上一页</button><small id="page"></small><button id="more">下一页</button></div>
+<div class="actions"><button id="manifest">导出清单</button><select id="order" aria-label="归档顺序"><option value="species">鸟种 / 日期</option><option value="date">日期 / 鸟种</option><option value="place">地点 / 鸟种</option></select><button id="archive" class="primary">整理副本</button></div>
+<small>在你选择的目录中新建文件夹，原图不动。未确认归入待核对。副本保留原始 EXIF，分享前请检查定位信息。</small>
+</div></section>
 <section id="observe">
 <div class="line"><h2>复盘一次观察</h2><button id="reset">换一只 ↻</button></div>
 <p id="guide"></p>
@@ -44,7 +67,7 @@
 <form id="save"><textarea id="note" aria-label="复盘内容" placeholder="补充观察日期、资料出处和还需核实的细节……" required maxlength="8000"></textarea>
 <button class="primary">保存到本机</button></form><div id="records" aria-live="polite"></div></details>
 </div>
-<article>
+<article id="practice">
 <aside>
 <svg viewBox="0 0 310 300" role="img" aria-label="枝头的小鸟">
 <circle cx="173" cy="114" r="92" fill="#efb15b"/>
@@ -60,12 +83,24 @@
 </svg>
 
 </aside>
-<div class="card"><div class="line"><small id="number"></small><button id="switch">复盘提示 ↗</button></div><small id="source"></small><h2 id="question"></h2>
-<div id="choices"></div><p id="feedback" aria-live="polite"></p>
-<div class="line"><button class="primary" id="next">换一题 →</button></div></div>
+<div class="card">
+<div class="line"><h2>我的灵感</h2><small id="number"></small></div>
+<details id="sources" open><summary>选择出题依据</summary>
+<label><input type="checkbox" id="byPhoto" checked> 已确认的照片与鸟名</label>
+<label><input type="checkbox" id="byDate" checked> 拍摄月份和地点别名</label>
+<label><input type="checkbox" id="byArea"> 观察地同月记录</label>
+<label><input type="checkbox" id="byCatalog"> 个人名录中的外形与行为</label>
+<label><input type="checkbox" id="byManual" checked> 自填观察和鉴别要点</label>
+<p id="sourceHelp"></p>
+<textarea id="facts" aria-label="我的出题资料" placeholder="每行一条，至少两条&#10;鸟名 | 地点别名 | 月份 | 鉴别要点"></textarea>
+<button id="refresh" class="primary">根据我的资料出题</button></details>
+<small id="source"></small><img id="quizPhoto" alt="本题观察照片" hidden>
+<h2 id="question"></h2><div id="choices"></div>
+<p id="feedback" aria-live="polite"></p>
+<div class="line"><button id="finish" hidden>结束练习</button><button class="primary" id="next" hidden>换一题 →</button></div></div>
 </article>
 </div>
 </section>
 <p id="error" role="alert"></p>
-<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.5.1</small></footer>
+<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.6.0</small></footer>
 </main></html>

@@ -1,5 +1,7 @@
 """Loopback-only browser interface."""
 import http.client
+import threading
+import importlib.util
 import json
 import os
 import sqlite3
@@ -11,7 +13,8 @@ from pathlib import Path
 
 from .assistant import identify, inspiration, references
 
-ASSETS = {"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "text/javascript"),
+PHOTO_SLOT = threading.BoundedSemaphore(1)
+ASSETS = {"/photos.js": ("photos.js", "text/javascript"), "/practice.js": ("practice.js", "text/javascript"),"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
 
 
@@ -65,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
@@ -80,7 +83,39 @@ class Handler(BaseHTTPRequestHandler):
         name, mime = ASSETS[self.path]
         self.send((Path(__file__).parent / "ui" / name).read_bytes(), mime)
 
+    def photo(self):
+        from .vision import examine
+        args, data, context = self.server.settings
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 48 * 1024 * 1024:
+                return self.send({"error": "单张照片上限 48 MiB"}, status=413)
+            gps = bool(args.observations and self.headers.get("X-Use-GPS") == "yes")
+            radius = float(self.headers.get("X-Radius", "10"))
+            if not .1 <= radius <= 200:
+                raise ValueError
+            with PHOTO_SLOT:
+                photo, point = examine(self.rfile.read(size), args.vision, gps, args.crop)
+            photo["names"] = [self.server.aliases.get(k, k) for k in photo["candidates"]]
+            photo["nearby"] = []
+            if point and photo["date"]:
+                try:
+                    month = int(photo["date"][5:7])
+                    counts = nearby(args.observations, dict(lat=point[0], lon=point[1], month=month, radius=radius))
+                    birds = data[0]["birds"]
+                    photo["nearby"] = [[birds[k]["nameZh"], n] for k,n in counts.most_common() if k in birds][:30]
+                    photo["radius"] = radius
+                except (sqlite3.Error, TypeError, ValueError):
+                    photo["warning"] = "地点记录查询失败，已保留识别结果"
+            return self.send(photo)
+        except ImportError:
+            return self.send({"error": "请安装 requirements-photo.txt"}, status=503)
+        except Exception:
+            return self.send({"error": "无法读取或处理此图。请检查格式、尺寸和模型。"}, status=422)
+
     def do_POST(self):
+        if self.allowed() and self.path == "/photo" and self.headers.get("Content-Type") == "application/octet-stream":
+            return self.photo()
         if not self.allowed() or self.headers.get("Content-Type") != "application/json":
             return self.send({}, status=403)
         args, data, context = self.server.settings
@@ -93,6 +128,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/state":
                 return self.send(dict(count=len(data[0]["birds"]) if data else 0,
                                       model=bool(args.model), library=bool(args.library),
+                                      vision=bool(args.vision), pillow=bool(importlib.util.find_spec("PIL")), crop=args.crop,
                                       provider=urlsplit(args.model_url).hostname if args.model_url else None,
                                       locations=bool(args.observations), geocode=args.geocode))
             if self.path == "/geocode" and args.geocode:
@@ -135,5 +171,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(args, data, context):
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.settings = args, data, context
+        server.aliases = {b["sciName"]: b["nameZh"] for b in data[0]["birds"].values()
+                          if b.get("sciName") and b.get("nameZh")} if data else {}
         print(f"BirdMeet · http://127.0.0.1:{server.server_port}  按 Ctrl+C 停止", flush=True)
         server.serve_forever()

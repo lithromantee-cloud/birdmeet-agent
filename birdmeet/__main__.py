@@ -23,7 +23,20 @@ def main():
     parser.add_argument("--observations", type=Path, help="只读 SQLite 观察数据库")
     parser.add_argument("--geocode", action="store_true", help="允许手动查询 Open-Meteo 地名")
     parser.add_argument("--model-url", help="可选 HTTPS 聊天补全接口完整地址")
+    parser.add_argument("--vision", type=Path, help="鸟遇 ONNX 模型包目录，仅本机推理")
+    parser.add_argument("--crop", type=float, default=.875, help="中心裁切保留比例 0.3–1")
     args = parser.parse_args()
+    if not .3 <= args.crop <= 1:
+        parser.error("--crop 应在 0.3 到 1 之间")
+    if args.vision:
+        if not args.web:
+            parser.error("--vision 需配合 --web 使用")
+        try:
+            from .vision import model
+            import PIL
+            model(args.vision)
+        except (ImportError, ValueError, OSError) as exc:
+            parser.error(f"检查模型目录与 requirements-photo.txt 依赖：{exc}")
     if args.observations and (not args.data or not args.observations.is_file()):
         parser.error("--observations 需要有效的数据库文件及 --data 名录")
     if (args.geocode or args.observations or args.model_url) and not args.web:

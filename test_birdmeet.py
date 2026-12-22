@@ -46,7 +46,7 @@ class FieldAssistant(unittest.TestCase):
         from birdmeet import catalog
         from birdmeet.assistant import inspiration
         data = catalog.load(self.path)
-        self.assertTrue(inspiration(None)["tip"])
+        self.assertEqual(inspiration(None)["choices"], [])
         card = inspiration(data, 1)
         self.assertIn("示例", card["question"])
         expected = "红嘴" if "示例乙" in card["question"] else "黄嘴"

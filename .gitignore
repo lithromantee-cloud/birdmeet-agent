@@ -14,3 +14,11 @@ data/
 index_data/
 *.json
 !birdmeet/contracts/r15_ontology_v1.json
+*.onnx
+*.pt
+*.pth
+*.zip
+*.jpeg
+*.jpg
+*.webp
+birdmeet-dino/

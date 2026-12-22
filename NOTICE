@@ -1,6 +1,6 @@
 Required Notice: Copyright © 2026 蜂鸟自然 · BirdMeet Agent (https://github.com/lithromantee-cloud/birdmeet-agent)
 
-BirdMeet Agent v0.5.1
+BirdMeet Agent v0.6.0
 Software, including the web interface, tests, MCP server and Skill
 integration, is licensed under PolyForm Noncommercial License 1.0.0.
 See LICENSE or https://polyformproject.org/licenses/noncommercial/1.0.0
@@ -10,3 +10,6 @@ CC BY-NC 4.0. See LICENSES/CC-BY-NC-4.0.txt or
 https://creativecommons.org/licenses/by-nc/4.0/
 
 These licenses do not cover user-supplied data or third-party dependencies.
+
+BirdMeet classifier modifications are licensed under PolyForm Noncommercial
+1.0.0. DINOv2 base weights retain Apache-2.0. See the model pack's MODEL.md.

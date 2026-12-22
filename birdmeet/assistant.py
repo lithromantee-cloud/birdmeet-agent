@@ -76,37 +76,31 @@ def references(text, directory):
 
 
 def inspiration(data, number=0):
-    cards = [
-        ("逆光里只看清鸟的轮廓，先记什么？", ["尾巴的形状和相对长度", "背部羽毛的精确色调"],
-         0, "逆光下颜色容易失真，轮廓更容易看清。", "放大逆光照片，沿尾羽外缘看一圈。尾端是平的、圆的，还是分叉的？"),
-        ("两只鸟在枝头交替出现，怎么记录？", ["把所有斑纹写在一起", "盯住其中一只，分开描述"],
-         1, "混合两只鸟的线索，可能拼出一只不存在的鸟。", "翻看连拍照片，先用落脚点和姿势确认前后两张是不是同一只鸟。"),
-        ("没看清翅膀上的花纹，怎么写？", ["翅斑没看清", "没有翅斑"],
-         0, "没看到和确认不存在是不同的证据。", "把停栖和展翅的照片并排放，哪些斑纹只在展翅时看得清？"),
-    ]
-    i = number % len(cards)
-    question, choices, answer, why, tip = cards[i]
-    source = "蜂鸟自然 · 观察技巧"
-    if data and number % 2:
+    """Only ask about attributes actually entered in the user's catalog."""
+    if data:
         index = data[0]
         labels = {"body_pattern": "局部标记", "feature": "外形", "color": "主色", "action": "动作"}
+        pools = []
         for field in labels:
             groups = index.get(field, {})
             tags = sorted(k for k, ids in groups.items() if ids)
-            if len(tags) < 2:
-                continue
-            tag = tags[(number // 2) % len(tags)]
-            key = next((k for k in groups[tag] if k in index["birds"]), None)
-            if not key:
-                continue
-            other = next((t for t in tags if key not in groups[t]), None)
-            if other:
-                name = index["birds"][key]["nameZh"]
-                question = f"你的名录给「{name}」标注了哪项特征？"
-                choices = sorted([tag, other])
-                answer = choices.index(tag)
-                why = f"名录中记录了「{tag}」。未标注的特征不能据此排除。"
-                tip = f"回看{name}的照片或笔记，能找到「{tag}」的证据吗？"
-                source = "我的名录 · " + labels[field]
-                break
-    return dict(question=question, choices=choices, answer=answer, why=why, tip=tip, source=source)
+            if len(tags) > 1:
+                pools.append((field, groups, tags))
+        for offset in range(len(pools)):
+            field, groups, tags = pools[(number + offset) % len(pools)]
+            n = number // len(pools)
+            for i in range(len(tags)):
+                tag = tags[(n + i) % len(tags)]
+                ids = groups[tag]
+                key = ids[(n // len(tags)) % len(ids)]
+                if key not in index["birds"]:
+                    continue
+                other = next((t for t in tags if key not in groups[t]), None)
+                if other:
+                    name = index["birds"][key]["nameZh"]
+                    choices = sorted([tag, other])
+                    return dict(question=f"你的名录给「{name}」标注了哪项特征？", choices=choices,
+                                answer=choices.index(tag), source="我的名录 · " + labels[field],
+                                why=f"名录中记录了「{tag}」。未标注的特征不能据此排除。")
+    return {"question": "", "choices": [], "source": "需要个人名录",
+            "why": "请提供至少两种不同的颜色、标记、外形或动作记录。"}

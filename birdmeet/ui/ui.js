@@ -15,45 +15,6 @@ function record(target, text) {
   node.textContent = text;
   $(target).append(node);
 }
-let current, tip = false, picked = null, seq = 0;
-function render() {
-  const q = current;
-  $("number").textContent = tip ? "复盘提示" : "辨识练习  /  " + String(seq + 1).padStart(2, "0");
-  $("question").textContent = tip ? q.tip : q.question;
-  $("source").textContent = tip ? "蜂鸟自然 · 观鸟提示" : q.source;
-  $("switch").textContent = tip ? "回到观察题 ↩" : "复盘提示 ↗";
-  $("choices").replaceChildren();
-  $("feedback").textContent = "";
-
-  $("next").textContent = tip ? "换个提示 →" : picked === null ? "换一题 →" : "继续答题 →";
-  if (tip) return;
-  q.choices.forEach((v, i) => {
-    const b = document.createElement("button");
-    b.textContent = (i ? "B　" : "A　") + v;
-    b.onclick = () => {
-      picked = i;
-      render();
-    };
-    if (picked !== null) {
-      b.disabled = true;
-      b.className = i === q.answer ? "right" : "wrong";
-    }
-    $("choices").append(b);
-  });
-  if (picked !== null) $("feedback").textContent =
-    (picked === q.answer ? "答对了！" : "参考答案为 " + (q.answer ? "B" : "A") + "。") + q.why;
-}
-async function load(number) {
-  $("next").disabled = true;
-  try {
-    current = await api("inspire", {number});
-    seq = number;
-    picked = null;
-    render();
-  } catch(e) { report(e); } finally { $("next").disabled = false; }
-}
-$("switch").onclick = () => { if (current) { tip = !tip; render(); } };
-$("next").onclick = () => load(seq + 1);
 let generated = "";
 function draft(text) {
   $("notes").open = true;
@@ -67,11 +28,14 @@ function draft(text) {
   note.focus();
 }
 let area = null;
+let places = [];
 let revision = 0;
 function clearArea() {
   revision++;
   invalidate();
   area = null;
+  places = [];
+  resetPractice();
   $("activeArea").textContent = "";
   $("near").replaceChildren();
 }
@@ -114,6 +78,8 @@ $("areaForm").onsubmit = async e => {
     const result = await api("nearby", {area:query});
     if (revision !== request) return;
     area = query;
+    places = result.hits;
+    resetPractice();
     $("activeArea").textContent = query.month + " 月 · " + query.radius + " 公里内 · 名录中有记录的鸟种 " + result.total + " 种";
     record("near", result.total ? result.hits.map(([name,n]) => name + " · " + n + " 条").join("\n") :
       "未匹配到观察记录。可扩大半径或更换月份，仍可继续识鸟。");
@@ -207,6 +173,7 @@ async function init() {
   if (state.provider) $("provider").textContent = "将本次问题和命中资料的文件名与摘录发送至 " + state.provider + " 整理";
 
   try { list(); } catch(e) { report(e); }
-  await load(0);
+  setupPhotos();
+  setupPractice();
 }
-init().catch(report);
+window.addEventListener("DOMContentLoaded", () => init().catch(report));
