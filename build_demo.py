@@ -37,7 +37,7 @@ def build(dest):
     html = html[:html.index('<section id="photos"')] + (root / "demo/observe.html").read_text() + html[html.index('<details id="notes"'):]
     html = html.replace("记录保存在当前浏览器。下方时间为保存时间，观察日期请写在正文里。", "试用记录只存在当前页面，刷新即清空。请勿填写真实敏感信息。").replace("保存到本机", "暂存到本页")
     html = html.replace("非商业许可", '<a href="NOTICE.txt">非商业许可</a>')
-    html = html.replace('<section id="observe">', '<section id="observe"><p><a href="https://github.com/lithromantee-cloud/birdmeet-agent/releases/tag/v0.6.0">下载本地版和鸟遇识图模型，批量整理照片 ↗</a></p>')
+    html = html.replace('<section id="observe">', '<section id="observe"><p><a href="https://github.com/lithromantee-cloud/birdmeet-agent/releases/tag/v0.7.0">下载本地版和鸟遇识图模型，批量整理照片 ↗</a></p>')
     html = html.replace('<input type="checkbox" id="byPhoto" checked>', '<input type="checkbox" id="byPhoto" disabled>')
     js = (ui / "ui.js").read_text()
     # Reuse personal practice and journal interactions only. No local server client or persistent storage.

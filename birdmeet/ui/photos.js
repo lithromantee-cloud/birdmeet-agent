@@ -6,6 +6,33 @@ function setupPhotos() {
   $("visionHelp").textContent = !state.pillow ? "请先安装 requirements-photo.txt，然后重启服务。" :
     state.vision ? "单张或批量识别，确认鸟名后可整理副本和生成个人练习。" :
     "可手动确认照片。自动识别请下载模型包，启动时添加 --vision 指定目录。";
+  const country=$("photoCountry"), sub=$("photoSub");
+  $("rankSettings").hidden = !state.yolo && !state.regions.length;
+  $("detectorSetting").hidden = !state.yolo;
+  $("yolo").checked = state.yolo;
+  $("regionSetting").hidden = !state.regions.length;
+  country.add(new Option("全球", ""));
+  for (const [c,s,n,total] of state.regions) {
+    if (!s) country.add(new Option(c+" · "+n+"/"+total, c, false, c===state.country));
+  }
+  function coverage() {
+    const group=state.regions.find(([c,s])=>c===country.value && s===sub.value);
+    $("coverage").textContent=group ? "匹配 "+group[2]+" / "+group[3]+" 种 · 排除目录外鸟种" : "全球候选";
+  }
+  function populate(selected) {
+    sub.replaceChildren(new Option("全部分区", ""));
+    for (const [c,s,n,total] of state.regions) {
+      if (c!==country.value || !s) continue;
+      const option=new Option(s+" · "+n+"/"+total,s,false,s===selected);
+      option.disabled=!n;
+      sub.add(option);
+    }
+    sub.hidden=sub.length===1;
+    coverage();
+  }
+  country.onchange=()=>populate("");
+  sub.onchange=coverage;
+  populate(state.subregion);
   $("gpsSetting").hidden = !state.locations;
   for (const id of ["files","folder"]) {
     $(id).disabled = !state.pillow;
@@ -14,8 +41,11 @@ function setupPhotos() {
       e.target.value = "";
       if (!files.length) return message("没有可处理的 JPEG、PNG 或 WebP。");
       if ($("gps").checked && !$("distance").checkValidity()) return message("请输入有效半径。");
+      if (country.value && !state.regions.some(([c,s,n])=>c===country.value && s===sub.value && n))
+        return message("所选区域没有匹配的模型学名，请换区。");
       resetPractice();
       for (const file of files) photos.push({file, status:"queued", confirmed:"", place:"",
+        country:country.value, sub:sub.value, yolo:$("yolo").checked,
         gps:$("gps").checked && state.locations, radius:Number($("distance").value)||10});
       $("batch").hidden = false;
       $("filter").value = "all";
@@ -46,7 +76,7 @@ function setupPhotos() {
   $("restore").onchange = restore;
   $("manifest").onclick = () => downloadJSON("birdmeet-review.json", {
     version:1, photos:photos.filter(r=>r.id).map(r=>({id:r.id, file:r.file.name, confirmed:r.confirmed,
-      date:r.date, place:r.place, candidates:r.candidates, crop:state.crop}))});
+      date:r.date, place:r.place, region:r.region, detection:r.detection, worldwide:r.worldwide, candidates:r.candidates, crop:state.crop}))});
   $("archive").onclick = archive;
   $("metrics").onchange = () => { if (!$("metrics").checked) metrics.clear(); };
   $("metricsExport").onclick = () => {
@@ -81,7 +111,8 @@ async function processQueue() {
       try {
         if (r.file.size > 48*1024*1024) throw Error("超过 48 MiB");
         const resp = await fetch("/photo",{method:"POST",body:r.file,headers:{
-          "Content-Type":"application/octet-stream","X-Use-GPS":r.gps?"yes":"no","X-Radius":String(r.radius)}});
+          "X-Country":encodeURIComponent(r.country),"X-Subregion":encodeURIComponent(r.sub),
+          "X-Yolo":r.yolo?"yes":"no","Content-Type":"application/octet-stream","X-Use-GPS":r.gps?"yes":"no","X-Radius":String(r.radius)}});
         const data = await resp.json();
         if (!resp.ok) throw Error(data.error);
         Object.assign(r,data,{status:"ok",originalDate:data.date});
@@ -124,7 +155,37 @@ function photoRow(r) {
     el.append(pane); return el;
   }
   const img=element("img",""); img.src="data:image/jpeg;base64,"+r.thumbnail; img.alt="照片 "+(i+1);
-  el.append(img,pane);
+  if (r.detection.box) {
+    const canvas=element("canvas","");
+    canvas.setAttribute("aria-label","照片 "+(i+1)+" 的自动裁切范围");
+    img.onload=()=>{
+      const [w,h]=r.detection.size, [x,y,right,bottom]=r.detection.box;
+      canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+      const ctx=canvas.getContext("2d");
+      ctx.drawImage(img,0,0);
+      ctx.scale(canvas.width/w,canvas.height/h);
+      ctx.lineWidth=3*w/canvas.width; ctx.strokeStyle="#ffe778";
+      ctx.strokeRect(x,y,right-x,bottom-y);
+    };
+    if (img.complete && img.naturalWidth) img.onload();
+    el.append(canvas);
+    pane.append(element("small","黄框为 YOLO 裁切范围 · 检测置信度 "+Math.round(r.detection.confidence*100)+"%"));
+  } else {
+    el.append(img);
+    if (r.detection.mode==="small") pane.append(element("small","长边 ≤ 640 像素 · 直接分类"));
+    if (r.detection.mode==="no_bird") pane.append(element("small","未检出鸟 · 请手动确认，或关闭自动选框后重新导入"));
+  }
+  el.append(pane);
+  if (r.region) {
+    pane.append(element("small",[r.region.country,r.region.subregion].filter(Boolean).join(" / ")+" · 限定 "+r.region.matched+" 种"));
+    if (r.worldwide.length) {
+      if (!r.candidates.some(n=>r.worldwide.includes(n)))
+        pane.append(element("small","区域候选与全球前五没有重合，请核对区域名录或改用全球识别。"));
+      const compare=element("details","");
+      compare.append(element("summary","对照全球前五"), element("p",r.worldwide.join(" · ")));
+      pane.append(compare);
+    }
+  }
   function input(label,key,type="text") {
     const field=element("input","");
     field.value=r[key]||""; field.type=type; field.placeholder=label;

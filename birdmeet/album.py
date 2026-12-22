@@ -7,13 +7,15 @@ import re
 import tempfile
 
 from .vision import examine
+from .regions import add_options, prepare, select
 
 
 def file_part(value, default):
     return re.sub(r"[^\w ()-]", "_", value.strip())[:64] or default
 
 
-def process(source, output, folder=None, review=None, order="species", crop=.875):
+def process(source, output, folder=None, review=None, order="species", crop=.875,
+            yolo=None, regions=None, country="", subregion=""):
     source, output = source.resolve(), output.resolve()
     if not source.is_dir() or output == source or source in output.parents:
         raise ValueError("输出目录必须位于原照片目录外")
@@ -40,6 +42,10 @@ def process(source, output, folder=None, review=None, order="species", crop=.875
     if folder:
         from .vision import model
         model(folder)
+    groups = prepare(folder, yolo, regions, country, subregion)
+    region = select(groups, country, subregion)
+    if regions and not region:
+        raise ValueError("批处理请用 --country 指定区域")
     output.mkdir(parents=True, exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix="BirdMeet-", dir=output))
     results, failed = [], []
@@ -58,8 +64,9 @@ def process(source, output, folder=None, review=None, order="species", crop=.875
                 raise ValueError
             raw = path.read_bytes()
             key = hashlib.sha256(raw).hexdigest()
-            data, _ = examine(raw, folder, ratio=crop)
+            data, _ = examine(raw, folder, ratio=crop, yolo=yolo, region=region)
             row = dict(id=key, file=rel, date=data["date"], candidates=data["candidates"],
+                       detection=data["detection"], region=data["region"], worldwide=data["worldwide"],
                        crop=crop, confirmed="", place="")
             row.update(approved.get(key, {}))
             bird = file_part(row["confirmed"], "待核对")
@@ -83,11 +90,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("output",type=Path)
-    p.add_argument("--vision",type=Path)
+    p.add_argument("--vision",type=Path,dest="folder")
     p.add_argument("--review",type=Path)
     p.add_argument("--order",choices=("date","species","place"),default="species")
     p.add_argument("--crop",type=float,default=.875)
+    add_options(p)
     args=p.parse_args()
-    dest, done, failed = process(args.source,args.output,args.vision,args.review,args.order,args.crop)
+    try:
+        dest, done, failed = process(**vars(args))
+    except (ValueError, ImportError, OSError) as exc:
+        p.error(str(exc))
     print(f"{dest.name}  已复制 {done}，失败 {failed}。详见新目录内 review.json。")
     raise SystemExit(1 if failed else 0)

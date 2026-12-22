@@ -67,3 +67,52 @@ class Photos(unittest.TestCase):
         self.assertEqual(len(model(root)[1]), 10868)
         photo, _ = examine(self.raw, root)
         self.assertEqual(len(photo["candidates"]), 5)
+
+
+class RegionTests(unittest.TestCase):
+    def test_user_regions(self):
+        from birdmeet.regions import load, select
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"user.csv"
+            path.write_text("country,subregion,scientific_name\n甲,北,A\n甲,北,X\n甲,南,B\n乙,西,Z\n", encoding="utf-8")
+            groups = load(path, ["A","B"])
+            self.assertEqual(select(groups,"甲","")[0], [0,1])
+            self.assertEqual(select(groups,"甲","北")[1]["total"], 2)
+            self.assertIsNone(select(groups,"",""))
+            for key in [("甲","西"), ("乙","西"), ("","北")]:
+                with self.assertRaises(ValueError):
+                    select(groups,*key)
+            atlas = path.with_suffix(".json")
+            fmt = '{"species":["A","B"],"continents":[{"countries":[{"en":"C","subs":[{"en":"S","sp":[%d]}]}]}]}'
+            atlas.write_text(fmt % 1)
+            self.assertEqual(load(atlas,["B"])[("C","S")], ([0],1))
+            atlas.write_text(fmt % -1)
+            with self.assertRaises(ValueError):
+                load(atlas,["B"])
+
+    def test_rank_and_primary(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("optional numpy")
+        from birdmeet.vision import rank
+        from birdmeet.detection import primary
+        self.assertEqual(rank(np.arange(7),list("abcdefg"),([0,1],{})),
+                         (list("ba"),list("gfedc")))
+        raw = np.zeros((1,84,4))
+        raw[0,:4] = [[10,20,30,40],[5]*4,[4]*4,[2]*4]
+        raw[0,4,0] = .9
+        raw[0,18] = [.8,.25,.25,.25]
+        self.assertIsNone(primary(raw))
+        raw[0,18,1:] = [.5,.7,.7]
+        self.assertEqual(primary(raw)[0].tolist(),[28,4,32,6])
+
+    @unittest.skipUnless(os.environ.get("BIRDMEET_TEST_YOLO") and os.environ.get("BIRDMEET_TEST_MODEL"), "optional local models")
+    def test_empty_and_small(self):
+        for size, mode, n in [(641,"no_bird",0),(640,"small",5)]:
+            buf = io.BytesIO()
+            Image.new("RGB",(size,390),"white").save(buf,"PNG")
+            row,_ = examine(buf.getvalue(),Path(os.environ["BIRDMEET_TEST_MODEL"]),
+                            yolo=Path(os.environ["BIRDMEET_TEST_YOLO"]))
+            self.assertEqual(row["detection"]["mode"], mode)
+            self.assertEqual(len(row["candidates"]), n)

@@ -4,11 +4,11 @@
 
 在电脑上选择一批鸟片，用鸟遇自己的 DINOv2 分类器核对候选。确认鸟名后，按鸟种、日期或地点别名整理原片副本，也可以用自己的标注和拍摄信息出题。
 
-**[网页试用](https://lithromantee-cloud.github.io/birdmeet-agent/?v=0.6.0)** · 识鸟部分使用虚构样本。灵感由你填写的内容生成，刷新清空。公开网页不接收照片。需要图片推理、批量整理或个人数据库，请下载本地版。
+**[网页试用](https://lithromantee-cloud.github.io/birdmeet-agent/?v=0.7.0)** · 识鸟部分使用虚构样本。灵感由你填写的内容生成，刷新清空。公开网页不接收照片。需要图片推理、批量整理或个人数据库，请下载本地版。
 
 ## 安装桌面照片版
 
-下载 [程序与鸟遇模型合并包](https://github.com/lithromantee-cloud/birdmeet-agent/releases/download/v0.6.0/BirdMeet-0.6.0-with-model.zip)，解压后进入含 README 的目录。已有源码时可单独下载[模型包](https://github.com/lithromantee-cloud/birdmeet-agent/releases/download/v0.6.0/birdmeet-dino-v7.zip)，把解压的 birdmeet-dino 文件夹放到源码根目录。推荐 Python 3.11 或 3.12，使用 CPU。
+下载 [程序与鸟遇模型合并包](https://github.com/lithromantee-cloud/birdmeet-agent/releases/download/v0.7.0/BirdMeet-0.7.0-with-model.zip)，解压后进入含 README 的目录。已有源码时可单独下载[模型包](https://github.com/lithromantee-cloud/birdmeet-agent/releases/download/v0.6.0/birdmeet-dino-v7.zip)，把解压的 birdmeet-dino 文件夹放到源码根目录。推荐 Python 3.11 或 3.12，使用 CPU。
 
 ```sh
 python3 -m venv .venv
@@ -18,6 +18,45 @@ python -m birdmeet --web --vision ./birdmeet-dino
 ```
 
 Windows 使用 `py -m venv .venv` 和 `.venv\Scripts\activate.bat` 激活 cmd 环境。打开 [本机网页](http://127.0.0.1:8765)。可附加 `--data ../birds.csv --observations ../observations.sqlite --library ../field-guide`。只安装 Pillow 并省略 --vision 时可手动标注。
+
+## 自动选框与区域重排
+
+两个选项可单独使用。默认对原图居中分类，在全球范围取前五。合并包包含鸟遇 DINOv2 和类别标签，不含 YOLO 权重、区域库或个人照片。
+
+### 让模型先找鸟
+
+准备可信的 COCO 80 类检测 ONNX，使用原始输出 [1,84,N]、类别 14 为鸟。已验证 YOLO11n 动态尺寸导出。先在鸟遇环境安装 `python -m pip install opencv-python-headless`。如果已有 ONNX，直接给启动命令追加 `--yolo ../yolo11n.onnx`。
+
+如需从已有的 yolo11n.pt 转换，请在权重目录用独立环境执行以下命令。请先核对 [Ultralytics 许可](https://www.ultralytics.com/license) 和 [导出说明](https://docs.ultralytics.com/modes/export/)。第三方权重及导出件遵循其自身条款。
+
+```sh
+python -m pip install ultralytics onnx
+yolo export model=yolo11n.pt format=onnx imgsz=640 dynamic=True simplify=False opset=17 device=cpu
+```
+
+长边超过 640 像素时自动选置信度最高的一只鸟，同分取首框。阈值 0.25，按类去重的 IoU 阈值 0.7，最多 300 框。沿用原服务的颜色通道顺序。方框边长增加 15%，越界裁断后补黑边，再送入分类器。黄框标的是取图范围，检测置信度只表示是否检测到鸟。未检出时不给物种候选，可关闭自动选框再导入。较小图片直接分类。
+
+### 接入自己的区域表
+
+在项目外创建 UTF-8 的 regions.csv。以下仅示意列格式，实际使用请提供完整名录。
+
+```csv
+country,subregion,scientific_name
+示例区,北区,Anas platyrhynchos
+示例区,北区,Sitta europaea
+示例区,南区,Anas platyrhynchos
+```
+
+country 可用国家或自定一级区域。subregion 列可省略。也支持原版结构的自备 JSON，species 为学名数组，continents 下每个 countries 项用 en 命名，其 subs 项含 en 和 sp（学名数组的零基索引）。使用以下命令回到鸟遇环境运行。
+
+```sh
+python -m birdmeet --web --vision ./birdmeet-dino --yolo ../yolo11n.onnx --regions ../regions.csv
+python -m birdmeet.album ../photos ../sorted --vision ./birdmeet-dino --yolo ../yolo11n.onnx --regions ../regions.csv --country 示例区 --subregion 北区
+```
+
+网页先选区域再导入，设置按批次保留。命令行批处理指定区域表时需选一级区域，省略分区会合并该区域所有记录。学名去重后与 labels.txt 精确匹配，页面显示匹配数与总数。区域未匹配任何类别时不能使用。先从全部 10,868 类中排除名录外物种，再按原始得分取前五，不足五种按实际数量展示。名录不完整可能排除正确答案。展开全球前五进行对照，必要时切回全球重试。
+
+选区不触发 GPS、地图或联网查询。导出清单包含选区、全球候选和选框信息，请保存在本机。选框坐标为处理 EXIF 方向后的原图像素，顺序为左、上、右、下。归档仍复制未裁切原片。
 
 ## 从照片到复盘
 

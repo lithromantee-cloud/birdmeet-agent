@@ -25,7 +25,13 @@ def main():
     parser.add_argument("--model-url", help="可选 HTTPS 聊天补全接口完整地址")
     parser.add_argument("--vision", type=Path, help="鸟遇 ONNX 模型包目录，仅本机推理")
     parser.add_argument("--crop", type=float, default=.875, help="中心裁切保留比例 0.3–1")
+    from .regions import add_options, prepare
+    add_options(parser)
     args = parser.parse_args()
+    try:
+        args.groups = prepare(args.vision, args.yolo, args.regions, args.country, args.subregion)
+    except (ImportError, OSError, ValueError) as exc:
+        parser.error(str(exc))
     if not .3 <= args.crop <= 1:
         parser.error("--crop 应在 0.3 到 1 之间")
     if args.vision:

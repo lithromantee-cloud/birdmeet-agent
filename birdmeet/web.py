@@ -94,8 +94,16 @@ class Handler(BaseHTTPRequestHandler):
             radius = float(self.headers.get("X-Radius", "10"))
             if not .1 <= radius <= 200:
                 raise ValueError
+            from urllib.parse import unquote
+            from .regions import select
+            try:
+                region = select(args.groups, unquote(self.headers.get("X-Country", args.country)),
+                                unquote(self.headers.get("X-Subregion", args.subregion)))
+            except ValueError as exc:
+                return self.send({"error": str(exc)}, status=422)
+            yolo = args.yolo if self.headers.get("X-Yolo") != "no" else None
             with PHOTO_SLOT:
-                photo, point = examine(self.rfile.read(size), args.vision, gps, args.crop)
+                photo, point = examine(self.rfile.read(size), args.vision, gps, args.crop, yolo, region)
             photo["names"] = [self.server.aliases.get(k, k) for k in photo["candidates"]]
             photo["nearby"] = []
             if point and photo["date"]:
@@ -128,6 +136,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/state":
                 return self.send(dict(count=len(data[0]["birds"]) if data else 0,
                                       model=bool(args.model), library=bool(args.library),
+                                      yolo=bool(args.yolo), country=args.country, subregion=args.subregion,
+                                      regions=[[c,s,len(ids),total] for (c,s),(ids,total) in args.groups.items()],
                                       vision=bool(args.vision), pillow=bool(importlib.util.find_spec("PIL")), crop=args.crop,
                                       provider=urlsplit(args.model_url).hostname if args.model_url else None,
                                       locations=bool(args.observations), geocode=args.geocode))

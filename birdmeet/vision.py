@@ -49,7 +49,17 @@ def locate(exif):
     return degrees(gps[2], gps[1]), degrees(gps[4], gps[3])
 
 
-def examine(raw, folder=None, gps=False, ratio=0.875):
+def rank(scores, labels, region):
+    order = (-scores).argsort(kind="stable")
+    worldwide = [labels[i] for i in order[:5]]
+    if not region:
+        return worldwide, worldwide
+    ids = region[0]
+    best = (-scores[ids]).argsort(kind="stable")[:5]
+    return [labels[ids[i]] for i in best], worldwide
+
+
+def examine(raw, folder=None, gps=False, ratio=0.875, yolo=None, region=None):
     from PIL import Image, ImageOps
     with Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"]) as original:
         if original.width * original.height > 80000000:
@@ -68,13 +78,22 @@ def examine(raw, folder=None, gps=False, ratio=0.875):
             except (TypeError, KeyError, ValueError, ZeroDivisionError, OSError):
                 pass
         image = ImageOps.exif_transpose(original).convert("RGB")
-    candidates = []
-    if folder:
+    candidates, worldwide = [], []
+    detection = dict(mode="center" if folder else "manual")
+    subject = image
+    if yolo:
+        from .detection import detect, detector
+        if max(image.size) > 640:
+            subject, detection = detect(image, detector(yolo))
+        else:
+            detection = dict(mode="small")
+    if folder and subject is not None:
         engine, labels = model(folder)
-        scores = logits(image, engine, ratio)
-        candidates = [labels[i] for i in (-scores).argsort()[:5]]
+        candidates, worldwide = rank(logits(subject, engine, ratio), labels, region)
+    detection["size"] = image.size
     image.thumbnail((600, 450))
     thumb = io.BytesIO()
     image.save(thumb, "JPEG", quality=83)
     return dict(id=hashlib.sha256(raw).hexdigest(), date=date, candidates=candidates,
+                detection=detection, region=region[1] if region else None, worldwide=worldwide,
                 thumbnail=base64.b64encode(thumb.getvalue()).decode()), point

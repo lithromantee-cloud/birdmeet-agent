@@ -83,7 +83,7 @@ select{font:inherit;color:inherit;padding:8px;background:#fffef9;border:1px soli
 .photo{display:grid;grid-template-columns: minmax(100px,32%) 1fr;gap:12px;font-size:14px;padding:12px}
 .photo>div:only-child{grid-column:1/-1}
 .photo button{padding:4px 8px;background:#edf1e8;margin:2px}
-.photo img,#quizPhoto{width:100%;border-radius:8px;object-fit:contain}
+.photo canvas,.photo img,#quizPhoto{width:100%;border-radius:8px;object-fit:contain}
 #quizPhoto{max-height:300px}
 #practice .card{padding:20px}
 #sources{margin:12px 0;border-bottom:1px solid var(--line);font-size:14px}

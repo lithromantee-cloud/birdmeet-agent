@@ -16,12 +16,19 @@
 <section id="photos">
 <div class="line"><h2>整理我的鸟片</h2><small id="visionStatus"></small></div>
 <p id="visionHelp"></p>
+<div class="actions" id="rankSettings" hidden>
+<label id="detectorSetting" hidden><input type="checkbox" id="yolo"> YOLO 自动选框</label>
+<label id="regionSetting" hidden>拍摄区域 <select id="photoCountry"></select></label>
+<select id="photoSub" aria-label="拍摄分区" hidden></select>
+<small id="coverage"></small>
+</div>
 <div class="actions">
 <label class="primary pick">选择照片<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
 <label class="pick">选择文件夹<input id="folder" type="file" webkitdirectory multiple></label>
 <button id="stop" hidden>暂停</button></div>
 <details><summary>照片设置与数据接入</summary>
 <p>仅把选中的 JPEG、PNG、WebP 交给本机服务。识别结果是候选，确认后才按鸟种归档。缩略图与结果在当前页面，关闭前请导出清单。</p>
+<p>启动时用 --yolo 指定本机检测模型，用 --regions 指定个人区域 CSV 或 JSON。选区只影响下一批导入，不读取 GPS。清单会保存选区、选框和全球候选。</p>
 <label id="gpsSetting" hidden><input type="checkbox" id="gps"> 读取照片 GPS，按原拍摄月份查本机观察库，半径（公里）<input id="distance" type="number" min="0.1" max="200" value="10" step="any"></label>
 <label><input type="checkbox" id="metrics"> 在本页记录纠错统计（默认关闭，仅本地汇总，取消勾选即清空）</label><button id="metricsExport">导出汇总</button>
 <label class="pick">导入确认清单 JSON<input type="file" id="restore" accept=".json"></label>
@@ -102,5 +109,5 @@
 </div>
 </section>
 <p id="error" role="alert"></p>
-<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.6.0</small></footer>
+<footer>© 2026 蜂鸟自然 · 非商业许可 <small>BirdMeet 0.7.0</small></footer>
 </main></html>
