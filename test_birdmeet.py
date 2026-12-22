@@ -126,3 +126,14 @@ class FieldAssistant(unittest.TestCase):
             response.status = 302
             with self.assertRaises(ValueError):
                 remote_summary("https://example.org/v1/chat/completions", "demo", "示例", docs)
+
+    def test_desktop_demo(self):
+        from build_demo import build
+        dest = self.path.parent / "trial"
+        build(dest)
+        html = (dest / "index.html").read_text()
+        self.assertNotIn("data-page=", html)
+        self.assertLess(html.index('id="observe"'), html.index('id="question"'))
+        self.assertIn("刷新即清空", html)
+        for file in ("index.html", "demo.js", "style.css", "NOTICE.txt"):
+            self.assertEqual((dest / file).read_bytes(), (Path("docs") / file).read_bytes())

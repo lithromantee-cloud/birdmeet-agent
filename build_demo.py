@@ -30,19 +30,17 @@ def build(dest):
         '<script defer src="/ui.js"></script>', '''<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <script defer src="demo.js"></script>''')
-    html = html.replace('<button data-page="library">资料</button>', '')
     html = html.replace('<main>', '''<main>
 <div class="line"><small>静态体验 · 全部鸟种与地点均为虚构示例</small>
 <a href="https://github.com/lithromantee-cloud/birdmeet-agent">获取完整版 ↗</a></div>''')
-    html = html[:html.index('<section id="observe"')] + (root / "demo/observe.html").read_text() + html[html.index('<section id="notes"'):]
-    html = html.replace("仅保存在当前浏览器和端口下。清除网站数据前，请先导出手记。", "试用手记只存在当前页面，刷新即清空。请勿填写真实敏感信息。").replace("保存到本机", "暂存到本页")
-    html = html.replace("看到一只鸟？描述一下它的样子", "试试用地点和嘴色区分两只鸟")
+    html = html[:html.index('<section id="observe"')] + (root / "demo/observe.html").read_text() + html[html.index('<details id="notes"'):]
+    html = html.replace("记录保存在当前浏览器。下方时间为保存时间，观察日期请写在正文里。", "试用记录只存在当前页面，刷新即清空。请勿填写真实敏感信息。").replace("保存到本机", "暂存到本页")
     html = html.replace("非商业许可", '<a href="NOTICE.txt">非商业许可</a>')
     js = (ui / "ui.js").read_text()
     # Reuse the quiz and journal interactions only. No local server client or persistent storage.
     js = js[:js.index('async function api')] + js[js.index('function report'):]
     js = js[:js.index('let area =')] + js[js.index('function notes()'):]
-    js = js[:js.index('let state =')].replace('localStorage.', 'memory.').replace('$("clue").focus()', '$("mark").focus()')
+    js = js[:js.index('let state =')].replace('localStorage.', 'memory.')
     js += '\nconst examples = ' + json.dumps(samples(), ensure_ascii=False) + ';\n'
     js += (root / "demo/trial.js").read_text()
     assert all(term not in js for term in ('fetch(', 'localStorage', 'sessionStorage', 'XMLHttpRequest'))

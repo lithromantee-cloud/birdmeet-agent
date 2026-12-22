@@ -78,11 +78,11 @@ def references(text, directory):
 def inspiration(data, number=0):
     cards = [
         ("逆光里只看清鸟的轮廓，先记什么？", ["尾巴的形状和相对长度", "背部羽毛的精确色调"],
-         0, "逆光下颜色容易失真，轮廓更容易看清。", "找一处能看见天空的树梢，等鸟转身时看尾端是平的、圆的还是分叉的。"),
+         0, "逆光下颜色容易失真，轮廓更容易看清。", "放大逆光照片，沿尾羽外缘看一圈。尾端是平的、圆的，还是分叉的？"),
         ("两只鸟在枝头交替出现，怎么记录？", ["把所有斑纹写在一起", "盯住其中一只，分开描述"],
-         1, "混合两只鸟的线索，可能拼出一只不存在的鸟。", "选一只鸟跟看十秒，记下它落脚的位置和移动方式。"),
+         1, "混合两只鸟的线索，可能拼出一只不存在的鸟。", "翻看连拍照片，先用落脚点和姿势确认前后两张是不是同一只鸟。"),
         ("没看清翅膀上的花纹，怎么写？", ["翅斑没看清", "没有翅斑"],
-         0, "没看到和确认不存在是不同的证据。", "等鸟自然展开翅膀，比较停栖和飞行时能看到哪些斑纹。"),
+         0, "没看到和确认不存在是不同的证据。", "把停栖和展翅的照片并排放，哪些斑纹只在展翅时看得清？"),
     ]
     i = number % len(cards)
     question, choices, answer, why, tip = cards[i]
@@ -106,7 +106,7 @@ def inspiration(data, number=0):
                 choices = sorted([tag, other])
                 answer = choices.index(tag)
                 why = f"名录中记录了「{tag}」。未标注的特征不能据此排除。"
-                tip = f"下次遇见{name}，试着记录你在什么角度能看清「{tag}」。"
+                tip = f"回看{name}的照片或笔记，能找到「{tag}」的证据吗？"
                 source = "我的名录 · " + labels[field]
                 break
     return dict(question=question, choices=choices, answer=answer, why=why, tip=tip, source=source)

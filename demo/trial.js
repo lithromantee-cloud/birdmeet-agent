@@ -2,7 +2,6 @@ const memory = {
   values: new Map(),
   getItem(key) { return this.values.get(key) ?? null; },
   setItem(key, value) { this.values.set(key, value); },
-  removeItem(key) { this.values.delete(key); }
 };
 async function api(path, body) {
   if (path === "inspire") return examples.cards[body.number % examples.cards.length];
@@ -18,8 +17,7 @@ function preview() {
 for (const id of ["spot", "season", "mark"]) $(id).onchange = preview;
 $("draft").onclick = () => {
   const text = ["演示观察", $("spot").value, $("season").value, "麻雀大小，白色，嘴色：" + $("mark").value].join(" · ");
-  $("note").value = [$("note").value, text].filter(Boolean).join("\n");
-  show("notes");
+  draft(text + "\n\n" + $("trialResult").lastElementChild.textContent);
 };
 $("status").textContent = "网页试用";
 preview();

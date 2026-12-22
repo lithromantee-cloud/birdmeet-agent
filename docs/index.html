@@ -7,15 +7,31 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
 <script defer src="demo.js"></script>
-<header><strong>鸟遇 <i>BirdMeet</i></strong><nav>
-<button data-page="inspire">灵感</button><button data-page="observe">识鸟</button>
-<button data-page="notes">手记</button>
-</nav><small id="status">正在连接</small></header>
+<header><strong>鸟遇 <i>BirdMeet</i></strong><small id="status">正在连接</small></header>
 <main>
 <div class="line"><small>静态体验 · 全部鸟种与地点均为虚构示例</small>
 <a href="https://github.com/lithromantee-cloud/birdmeet-agent">获取完整版 ↗</a></div>
 <section id="inspire">
-<div class="line"><h1>偶遇灵感</h1><button id="switch">观鸟提示 ↗</button></div>
+<h1>观鸟灵感</h1>
+<div class="desk">
+<div class="work">
+<section id="observe">
+<h2>复盘一次观察</h2>
+<p>笔记写着「麻雀大小，全身白色」。试着对照照片补上嘴色，再看候选顺序。</p>
+<div class="record grid">
+<label>观察地<select id="spot"><option>芦苇湾</option><option>杉木坡</option></select></label>
+<label>月份<select id="season"><option>5 月</option><option>12 月</option></select></label>
+<label>嘴色<select id="mark"><option>没看清</option><option>黄嘴</option><option>红嘴</option></select></label>
+</div>
+<div id="trialResult" aria-live="polite"></div>
+<p>排序由引擎预先计算。地点和月份只改变模拟记录数，缺记录不能排除鸟种。</p>
+<button class="primary" id="draft">整理复盘</button>
+</section>
+<details id="notes"><summary>复盘记录与导出</summary><div><button id="download">导出 Markdown ↓</button></div>
+<p>试用记录只存在当前页面，刷新即清空。请勿填写真实敏感信息。</p>
+<form id="save"><textarea id="note" aria-label="复盘内容" placeholder="补充观察日期、资料出处和还需核实的细节……" required maxlength="8000"></textarea>
+<button class="primary">暂存到本页</button></form><div id="records" aria-live="polite"></div></details>
+</div>
 <article>
 <aside>
 <svg viewBox="0 0 310 300" role="img" aria-label="枝头的小鸟">
@@ -30,30 +46,14 @@
 <path d="M87 194Q150 185 168 153M122 156l34 23" stroke="#ede6cd" stroke-width="5" fill="none"/>
 <circle cx="204" cy="94" r="6" fill="#fff5da"/><circle cx="205" cy="94" r="4"/>
 </svg>
-<small id="source"></small>
+
 </aside>
-<div class="card"><small id="number"></small><h2 id="question"></h2>
+<div class="card"><div class="line"><small id="number"></small><button id="switch">复盘提示 ↗</button></div><small id="source"></small><h2 id="question"></h2>
 <div id="choices"></div><p id="feedback" aria-live="polite"></p>
-<div class="line"><button id="later">稍后再答</button><button class="primary" id="next">换一题 →</button></div></div>
+<div class="line"><button class="primary" id="next">换一题 →</button></div></div>
 </article>
-<button class="entry" id="start">试试用地点和嘴色区分两只鸟 <b>开始识鸟 ↗</b></button>
-</section>
-<section id="observe" hidden>
-<h1>试一试识鸟</h1>
-<p>你看到一只麻雀大小、全身白色的鸟。选择地点、月份和嘴色，看看候选如何变化。</p>
-<div class="record grid">
-<label>虚构地点<select id="spot"><option>芦苇湾</option><option>杉木坡</option></select></label>
-<label>月份<select id="season"><option>5 月</option><option>12 月</option></select></label>
-<label>嘴色<select id="mark"><option>没看清</option><option>黄嘴</option><option>红嘴</option></select></label>
 </div>
-<div id="trialResult" aria-live="polite"></div>
-<p>以上排序由 BirdMeet 引擎预先计算。地点和月份只改变模拟记录数，没有记录也可能遇到。完整版可使用自己的名录与观察库。</p>
-<button class="primary" id="draft">整理成手记 →</button>
 </section>
-<section id="notes" hidden><div class="line"><h1>观鸟手记</h1><button id="download">导出 Markdown ↓</button></div>
-<p>试用手记只存在当前页面，刷新即清空。请勿填写真实敏感信息。</p>
-<form id="save"><textarea id="note" aria-label="手记内容" placeholder="写下时间、环境、行为和仍想确认的细节……" required maxlength="8000"></textarea>
-<button class="primary">暂存到本页</button></form><div id="records" aria-live="polite"></div></section>
 <p id="error" role="alert"></p>
-<footer>© 2026 蜂鸟自然 · <a href="NOTICE.txt">非商业许可</a> <small>BirdMeet 0.5.0</small></footer>
+<footer>© 2026 蜂鸟自然 · <a href="NOTICE.txt">非商业许可</a> <small>BirdMeet 0.5.1</small></footer>
 </main></html>
