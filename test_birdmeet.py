@@ -135,5 +135,7 @@ class FieldAssistant(unittest.TestCase):
         self.assertNotIn("data-page=", html)
         self.assertLess(html.index('id="observe"'), html.index('id="question"'))
         self.assertIn("刷新即清空", html)
+        self.assertIn("demo.js?v=", html)
+        self.assertIn("style.css?v=", html)
         for file in ("index.html", "demo.js", "style.css", "NOTICE.txt"):
             self.assertEqual((dest / file).read_bytes(), (Path("docs") / file).read_bytes())

@@ -1,4 +1,5 @@
 """Generate a self-contained, network-free Pages trial from synthetic observations."""
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -44,9 +45,12 @@ def build(dest):
     js += '\nconst examples = ' + json.dumps(samples(), ensure_ascii=False) + ';\n'
     js += (root / "demo/trial.js").read_text()
     assert all(term not in js for term in ('fetch(', 'localStorage', 'sessionStorage', 'XMLHttpRequest'))
-    (dest / "index.html").write_text(html)
     (dest / "demo.js").write_text(js)
     (dest / "style.css").write_text((ui / "style.css").read_text() + "\na{color:#245840} select{font:inherit;color:inherit;padding:8px;background:#fffef9;border:1px solid #d5d9c9;border-radius:8px;width:100%}\n")
+    for asset in ("demo.js", "style.css"):
+        version = hashlib.sha256((dest / asset).read_bytes()).hexdigest()[:12]
+        html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
+    (dest / "index.html").write_text(html)
     (dest / "NOTICE.txt").write_text((root / "NOTICE").read_text() + "\n" + (root / "LICENSE").read_text())
     (dest / ".nojekyll").touch()
 
